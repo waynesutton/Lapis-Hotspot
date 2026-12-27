@@ -5,7 +5,7 @@ from unittest.mock import patch
 import hotspot as h
 from configure import settings
 from prompt import Menu, render
-from panel import Page
+from panel import Page, serve
 from http.server import HTTPServer
 import threading
 import http.client
@@ -75,6 +75,18 @@ class Network(unittest.TestCase):
 
 
 class Panel(unittest.TestCase):
+    def test_panel_name_is_optional(self):
+        for error in (None, PermissionError(), FileNotFoundError()):
+            with self.subTest(error=error), patch('panel.HTTPServer') as server, \
+                    patch('panel.Path') as path, patch('builtins.print'):
+                write = path.return_value.write_bytes
+                write.side_effect = error
+                serve()
+                path.assert_called_once_with('/proc/self/comm')
+                write.assert_called_once_with(b'lapis-hotspot')
+                server.assert_called_once_with(('127.0.0.1', 8764), Page)
+                server.return_value.__enter__.return_value.serve_forever.assert_called_once()
+
     def test_local_status_only(self):
         with HTTPServer(('127.0.0.1',0), Page) as server, patch('panel.load',side_effect=OSError):
             for method, host, expected in [('GET','localhost:8764',200),('GET','other.invalid',404),('POST','localhost:8764',501)]:
@@ -86,6 +98,8 @@ class Panel(unittest.TestCase):
                 self.assertEqual(response.status,expected)
                 if expected == 200:
                     self.assertIn('default-src',response.getheader('Content-Security-Policy'))
-                response.read()
+                    self.assertIn(b'<title>Lapis Hotspot</title>', response.read())
+                else:
+                    response.read()
                 client.close()
                 t.join()

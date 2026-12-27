@@ -37,5 +37,10 @@ class Page(BaseHTTPRequestHandler):
 
 def serve():
     with HTTPServer(('127.0.0.1', 8764), Page) as server:
-        print('Read-only status: http://localhost:8764/')
+        # Linux tools can show this name even if Web apps lists the interpreter.
+        try:
+            Path('/proc/self/comm').write_bytes(b'lapis-hotspot')
+        except OSError:
+            pass  # A missing or read-only procfs must not block the panel.
+        print('Lapis Hotspot (read-only) http://localhost:8764/', flush=True)
         server.serve_forever()

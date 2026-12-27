@@ -69,9 +69,17 @@ The watcher needs one Wi-Fi adapter managed by NetworkManager, a user systemd bu
 
 On iPhone, enable **Settings > Personal Hotspot > Allow Others to Join** and keep that screen open while connecting. If necessary try Maximize Compatibility. The Lapis prompt is local, so the companion page need not be reachable. When enabled with `./manage start`, the watcher starts with the user service manager. If a startup warning or other system screen interrupts it, the watcher waits for a normal window and checks again while offline. It never dismisses system warnings. The watcher responds to disconnection, not slow internet, captive portals or a disabled radio. After dismissal, reconnect to regular Wi-Fi or restart the watcher to rearm it.
 
-For the optional read-only status page, run `./manage panel` from the source folder in a separate Terminal session. In the paired app, open [Settings > Web apps](https://docs.pamir.ai/terminal) and choose the server on port 8764. The panel listens on `127.0.0.1` and only accepts `localhost:8764` or `127.0.0.1:8764` as the HTTP Host. Access through the paired app still needs device testing. The page shows connection status and cached availability without network names or passwords. Stopping access in Web apps leaves the server running. Press Ctrl+C in its Terminal session to stop it.
+### Optional status page
 
-Optional return: after the selected saved Wi-Fi profile appears in two scans about 45 seconds apart, the watcher attempts to return. This can interrupt the session. Leave the field blank to disable it. A metered flag is not a data cap.
+Run `./manage panel` from the source folder in a separate Terminal session. In the paired app, open [Settings > Web apps](https://docs.pamir.ai/terminal) and look for **localhost:8764**. The watcher alone does not start the panel.
+
+Lapis has no documented setting for renaming Web apps. The page title is **Lapis Hotspot**. The panel also tries to set its Linux process name to `lapis-hotspot`. The companion app may still show `python3`, so use the port to identify it.
+
+The panel listens on `127.0.0.1` and only accepts `localhost:8764` or `127.0.0.1:8764` as the HTTP Host. Access through the paired app still needs device testing. The page shows connection status and cached availability without network names or passwords. Stopping access in Web apps leaves the server running. Press Ctrl+C in its Terminal session to stop it.
+
+### Optional return to Wi-Fi
+
+After the selected saved Wi-Fi profile appears in two scans about 45 seconds apart, the watcher attempts to return. This can interrupt the session. Leave the field blank to disable it. A metered flag is not a data cap.
 
 ## Recovery and removal
 
