@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+app="$HOME/.local/share/lapis-hotspot-community"
+unit=lapis-hotspot-community.service
+unitfile="$HOME/.config/systemd/user/$unit"
+manager() {
+    busctl --address="unix:path=/run/user/$(id -u)/bus" call org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager "$@"
+}
+case "${1:-}" in
+    setup|status|practice|watch|panel) exec /usr/bin/python3 -B -E -s "$app/hotspot.py" "$1" ;;
+    start) test -f "$HOME/.config/lapis-hotspot/settings.json"
+           manager Reload
+           manager EnableUnitFiles asbb 1 "$unit" false false
+           manager Reload
+           manager StartUnit ss "$unit" replace ;;
+    stop) manager StopUnit ss "$unit" replace
+          manager DisableUnitFiles asb 1 "$unit" false
+          manager Reload ;;
+    uninstall) test -f "$app/hotspot.py" && test -f "$unitfile" || exit 1
+               manager Reload
+               "$0" stop
+               rm -f "$unitfile"
+               manager Reload
+               rm -rf -- "$app"
+               echo 'Removed app. Settings and saved network profiles preserved.' ;;
+    *) echo 'Usage: ./manage setup|status|practice|watch|panel|start|stop|uninstall'; exit 2 ;;
+esac

@@ -1,0 +1,13 @@
+[Unit]
+Description=Lapis Hotspot community watcher
+
+
+[Service]
+ExecStart=/usr/bin/python3 -B -E -s %h/.local/share/lapis-hotspot-community/hotspot.py watch
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
